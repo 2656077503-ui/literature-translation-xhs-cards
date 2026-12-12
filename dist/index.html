@@ -7,9 +7,6 @@
   <meta name="description" content="小红书论文 PDF 翻译服务：中英双语对照、中文译英文、英文译中文。">
   <title>文献翻译｜论文翻译服务</title>
   <link rel="stylesheet" href="./styles.css">
-  <style>
-    .cards-section{background:#fff}.cards-section h2{font-size:clamp(2rem,3.5vw,3rem);margin:0 0 8px}.cards-intro,.cards-note{color:#617b73}.cards-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}.cards-grid article{background:#f2f8f4;border:1px solid #d4e7da;border-radius:18px;padding:22px}.cards-grid article:last-child{background:#e5f4ec;border-color:#94c7aa}.cards-grid h3{font-size:1.1rem;margin:0}.cards-grid p{margin:8px 0 0;font-size:.83rem;color:#577267}.cards-grid .card-price{font-size:1.8rem;font-weight:800;color:#166a55}.cards-note{font-size:.8rem;margin:18px 0 0}@media(max-width:800px){.cards-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:460px){.cards-grid{grid-template-columns:1fr}}
-  </style>
   <script src="./config.js"></script>
   <script src="./app-v2.js" defer></script>
 </head>
@@ -18,7 +15,7 @@
   <header class="site-header container">
     <a class="brand" href="#top" aria-label="文献翻译首页"><span class="brand-mark">译</span><span>文献翻译</span></a>
     <nav aria-label="主导航">
-      <a href="#cards">服务入口</a>
+      <a href="#prepare">开始翻译</a>
       <a href="#prepare">准备材料</a>
     </nav>
     <a class="header-action" href="#results">下载结果</a>
@@ -55,25 +52,11 @@
       </div>
     </section>
 
-    <section class="section cards-section" id="cards" aria-labelledby="cards-title">
-      <div class="container">
-        <h2 id="cards-title">四种服务入口</h2>
-        <p class="cards-intro">在小红书选购后，点开发货消息中的对应网址；每次可自选翻译方向，上传一篇 PDF。</p>
-        <div class="cards-grid">
-          <article><h3>单次体验卡</h3><p class="card-price">¥4.90</p><p>应急试水 · 1 次</p></article>
-          <article><h3>5 次精读卡</h3><p class="card-price">¥16.90</p><p>周报／开题备稿 · 约 ¥3.38／篇</p></article>
-          <article><h3>7 次冲刺卡</h3><p class="card-price">¥21.90</p><p>一周文献打卡 · 约 ¥3.13／篇</p></article>
-          <article><h3>10 次囤货卡</h3><p class="card-price">¥28.90</p><p>论文／综述备稿 · ¥2.89／篇</p></article>
-        </div>
-        <p class="cards-note">服务内容为 PDF 翻译，不包含人工精读或综述撰写。固定网址不自动识别订单或核销次数。</p>
-      </div>
-    </section>
-
     <section class="section prepare-section" id="prepare" aria-labelledby="prepare-title">
       <div class="container prepare-layout">
         <div class="prepare-copy"><h2 id="prepare-title">选择服务</h2></div>
         <div class="prepare-panel">
-          <p class="field-help" id="link-status" role="status" aria-live="polite">请从小红书订单发货消息中的对应网址打开本页。</p>
+          <p class="field-help">统一入口：选择翻译方向，上传一篇可提取文字的 PDF。</p>
           <label for="service-select">翻译方向（每次自选）</label>
           <select id="service-select"><option value="bilingual">中英双语对照</option><option value="zh-en">中文译英文</option><option value="en-zh-figures">英文译中文</option></select>
           <p class="field-help">每次处理一份 PDF。翻译方向可自由选择。</p>
@@ -88,7 +71,7 @@
 
     <section class="section results-section" id="results" aria-labelledby="results-title">
       <div class="container results-panel">
-        <div><h2 id="results-title">下载结果</h2><p>上传 PDF 并选择翻译方向后生成译文。固定网址不自动记录订单或剩余次数。</p><p class="results-status" id="results-status" role="status" aria-live="polite">请先选择文件。</p><a id="download-result" class="download-link" hidden>下载译文 PDF</a></div>
+        <div><h2 id="results-title">下载结果</h2><p>上传 PDF 并选择翻译方向后生成译文。网站目前不核对订单，请勿转发入口网址。</p><p class="results-status" id="results-status" role="status" aria-live="polite">请先选择文件。</p><a id="download-result" class="download-link" hidden>下载译文 PDF</a></div>
         <button class="button button-primary" id="generate-result" type="button" disabled aria-describedby="results-status">生成结果</button>
       </div>
     </section>

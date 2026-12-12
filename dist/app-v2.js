@@ -15,14 +15,6 @@ const apiBase = (window.XHS_API_BASE || '.').replace(/\/$/, '');
 const select = document.querySelector('#service-select');
 const fileInput = document.querySelector('#paper-file');
 const fileResult = document.querySelector('#file-result');
-const linkStatus = document.querySelector('#link-status');
-const tier = new URLSearchParams(window.location.search).get('tier');
-const validTier = ['1', '5', '7', '10'].includes(tier);
-if (validTier) {
-  linkStatus.textContent = `当前打开的是 ${tier} 次商品入口。固定网址不自动核销次数。`;
-} else {
-  linkStatus.textContent = '请从小红书订单发货消息中的对应网址打开本页。';
-}
 const generateButton = document.querySelector('#generate-result');
 const resultsStatus = document.querySelector('#results-status');
 const downloadLink = document.querySelector('#download-result');
@@ -39,9 +31,8 @@ function clearResult() {
 }
 
 function updateReady() {
-  generateButton.disabled = !validFile || !apiReady || !validTier;
+  generateButton.disabled = !validFile || !apiReady;
   if (!apiReady) resultsStatus.textContent = '翻译服务暂未就绪，请稍后再试。';
-  else if (!validTier) resultsStatus.textContent = '请从小红书订单发货消息中的对应网址进入。';
   else if (!validFile) resultsStatus.textContent = '请先选择并检查文件。';
   else resultsStatus.textContent = '材料已就绪，可以生成结果。';
 }
@@ -119,7 +110,7 @@ async function waitForResult(jobId) {
 }
 
 generateButton.addEventListener('click', async () => {
-  if (!validFile || !apiReady || !validTier) return;
+  if (!validFile || !apiReady) return;
   generateButton.disabled = true;
   resultsStatus.textContent = '正在翻译并生成 PDF，请保持页面打开……';
   clearResult();
