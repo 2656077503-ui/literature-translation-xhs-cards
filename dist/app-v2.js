@@ -15,7 +15,14 @@ const apiBase = (window.XHS_API_BASE || '.').replace(/\/$/, '');
 const select = document.querySelector('#service-select');
 const fileInput = document.querySelector('#paper-file');
 const fileResult = document.querySelector('#file-result');
-const codeInput = document.querySelector('#pickup-code');
+const linkStatus = document.querySelector('#link-status');
+const tier = new URLSearchParams(window.location.search).get('tier');
+const validTier = ['1', '5', '7', '10'].includes(tier);
+if (validTier) {
+  linkStatus.textContent = `当前打开的是 ${tier} 次商品入口。固定网址不自动核销次数。`;
+} else {
+  linkStatus.textContent = '请从小红书订单发货消息中的对应网址打开本页。';
+}
 const generateButton = document.querySelector('#generate-result');
 const resultsStatus = document.querySelector('#results-status');
 const downloadLink = document.querySelector('#download-result');
@@ -32,9 +39,9 @@ function clearResult() {
 }
 
 function updateReady() {
-  generateButton.disabled = !validFile || !apiReady || !codeInput.value.trim();
+  generateButton.disabled = !validFile || !apiReady || !validTier;
   if (!apiReady) resultsStatus.textContent = '翻译服务暂未就绪，请稍后再试。';
-  else if (!codeInput.value.trim()) resultsStatus.textContent = '请填写领取卡服务码。';
+  else if (!validTier) resultsStatus.textContent = '请从小红书订单发货消息中的对应网址进入。';
   else if (!validFile) resultsStatus.textContent = '请先选择并检查文件。';
   else resultsStatus.textContent = '材料已就绪，可以生成结果。';
 }
@@ -52,7 +59,6 @@ fileInput.addEventListener('change', () => {
   fileResult.classList.remove('error');
   updateReady();
 });
-codeInput.addEventListener('input', () => {clearResult(); updateReady();});
 updateReady();
 
 fetch(`${apiBase}/api/health`, {cache: 'no-store'})
@@ -98,50 +104,45 @@ async function pdfFromResponse(response) {
   }
   const blob = await response.blob();
   if (blob.type !== 'application/pdf' || blob.size < 100) throw new Error('服务器没有返回有效 PDF。');
-  return {blob, remaining: response.headers.get('X-Translation-Remaining')};
+  return blob;
 }
 
-async function waitForResult(jobId, code) {
+async function waitForResult(jobId) {
   const deadline = Date.now() + 16 * 60 * 1000;
   while (Date.now() < deadline) {
     await new Promise(resolve => setTimeout(resolve, 3000));
-    const response = await fetch(`${apiBase}/api/jobs/${encodeURIComponent(jobId)}`, {
-      headers: {'X-Pickup-Code': code}, cache: 'no-store'
-    });
+    const response = await fetch(`${apiBase}/api/jobs/${encodeURIComponent(jobId)}`, {cache: 'no-store'});
     if (response.status === 202) continue;
     return pdfFromResponse(response);
   }
-  throw new Error('处理时间较长，请稍后用同一服务码和文件重试；已保存结果不会重复扣次。');
+  throw new Error('处理时间较长，请稍后重新上传文件。');
 }
 
 generateButton.addEventListener('click', async () => {
-  if (!validFile || !apiReady || !codeInput.value.trim()) return;
+  if (!validFile || !apiReady || !validTier) return;
   generateButton.disabled = true;
   resultsStatus.textContent = '正在翻译并生成 PDF，请保持页面打开……';
   clearResult();
   try {
-    const code = codeInput.value.trim();
     const response = await fetch(`${apiBase}/api/generate?service=${encodeURIComponent(select.value)}`, {
       method: 'POST',
       headers: {'Content-Type': 'application/octet-stream',
-                'X-Upload-Filename': encodeURIComponent(validFile.name),
-                'X-Pickup-Code': code},
+                'X-Upload-Filename': encodeURIComponent(validFile.name)},
       body: validFile
     });
     let result;
     if (response.status === 202) {
       const job = await response.json();
       if (!job.job_id) throw new Error('服务器没有返回任务编号，请稍后重试。');
-      result = await waitForResult(job.job_id, code);
+      result = await waitForResult(job.job_id);
     } else {
       result = await pdfFromResponse(response);
     }
-    const {blob, remaining} = result;
-    outputUrl = URL.createObjectURL(blob);
+    outputUrl = URL.createObjectURL(result);
     downloadLink.href = outputUrl;
     downloadLink.download = `文献翻译_${services[select.value].title}.pdf`;
     downloadLink.hidden = false;
-    resultsStatus.textContent = `结果已生成${remaining === null ? '' : `，本卡剩余 ${remaining} 次`}。点击下方链接下载，并对照原稿核对译文。`;
+    resultsStatus.textContent = '结果已生成。点击下方链接下载，并对照原稿核对译文。';
   } catch (error) {
     resultsStatus.textContent = error.message || '生成失败，请稍后重试。';
   } finally {
