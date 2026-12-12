@@ -123,6 +123,7 @@ generateButton.addEventListener('click', async () => {
   generateButton.disabled = true;
   resultsStatus.textContent = '正在翻译并生成 PDF，请保持页面打开……';
   clearResult();
+  let jobId = null;
   try {
     const response = await fetch(`${apiBase}/api/generate?service=${encodeURIComponent(select.value)}`, {
       method: 'POST',
@@ -134,7 +135,8 @@ generateButton.addEventListener('click', async () => {
     if (response.status === 202) {
       const job = await response.json();
       if (!job.job_id) throw new Error('服务器没有返回任务编号，请稍后重试。');
-      result = await waitForResult(job.job_id);
+      jobId = job.job_id;
+      result = await waitForResult(jobId);
     } else {
       result = await pdfFromResponse(response);
     }
@@ -146,6 +148,7 @@ generateButton.addEventListener('click', async () => {
   } catch (error) {
     resultsStatus.textContent = error.message || '生成失败，请稍后重试。';
   } finally {
+    if (jobId) fetch(`${apiBase}/api/jobs/${encodeURIComponent(jobId)}`, {method: 'DELETE'}).catch(() => {});
     generateButton.disabled = false;
   }
 });
