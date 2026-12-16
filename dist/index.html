@@ -63,6 +63,7 @@
           <label for="paper-file">上传论文 PDF</label>
           <input id="paper-file" type="file" accept=".pdf,application/pdf">
           <p class="field-help" id="upload-limits">仅支持可选中、可复制文字的 PDF，最多 20 页、5 MB。扫描版 PDF、Word 和图片暂不支持；无法识别的材料会提示转人工。</p>
+          <p class="field-help">英文译中文会尝试翻译图内文字；无法可靠定位时保留原图。双语对照和中文译英文保留原图中的文字。请下载后核对，需要完整翻译图内文字时联系商家。</p>
           <button type="button" id="check-file" class="button button-primary">检查我的材料</button>
           <div id="file-result" class="file-result" role="status" aria-live="polite"></div>
         </div>
@@ -71,7 +72,7 @@
 
     <section class="section results-section" id="results" aria-labelledby="results-title">
       <div class="container results-panel">
-        <div><h2 id="results-title">下载结果</h2><p>上传 PDF 并选择翻译方向后生成译文。网站目前不核对订单，请勿转发入口网址。</p><p class="results-status" id="results-status" role="status" aria-live="polite">请先选择文件。</p><a id="download-result" class="download-link" hidden>下载译文 PDF</a></div>
+        <div><h2 id="results-title">下载结果</h2><p>上传 PDF 并选择翻译方向后生成译文。图内文字可能保留原文，请下载后逐页核对。网站目前不核对订单，请勿转发入口网址。</p><p class="results-status" id="results-status" role="status" aria-live="polite">请先选择文件。</p><a id="download-result" class="download-link" hidden>下载译文 PDF</a></div>
         <button class="button button-primary" id="generate-result" type="button" disabled aria-describedby="results-status">生成结果</button>
       </div>
     </section>
